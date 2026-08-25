@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EAES Result Checker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    /* Mobile Outer Container */
+    .app-container {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92vh;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a2b4c;
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      font-size: 10px;
+      color: #5a6b82;
+      margin-top: -2px;
+    }
+
+    .hamburger {
+      width: 24px;
+      height: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 2px;
+      width: 100%;
+      background-color: #1a2b4c;
+      border-radius: 2px;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: #ffffff;
+      border: 1px solid #edf2f7;
+      border-radius: 20px;
+      padding: 28px 20px 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+    }
+
+    .form-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a5180;
+      margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      background-color: #f1f5f9;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #1e293b;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: #0284c7;
+      background-color: #ffffff;
+    }
+
+    /* Cloudflare Fake Widget */
+    .cf-widget {
+      background: #333333;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .cf-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cf-check {
+      width: 22px;
+      height: 22px;
+      background: #22c55e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .cf-branding {
+      text-align: right;
+      font-size: 9px;
+      color: #9ca3af;
+    }
+
+    .cf-branding span {
+      color: #f97316;
+      font-weight: bold;
+      font-size: 11px;
+      display: block;
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(180deg, #0284c7 0%, #0f4c81 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      margin-bottom: 20px;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      background-color: #fee2e2;
+      border-left: 4px solid #ef4444;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding-top: 20px;
+      margin-top: auto;
+    }
+
+    .footer p {
+      font-size: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .footer sub {
+      font-size: 10px;
+      color: #64748b;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* Result Layout (Initially Hidden) */
+    #resultView {
+      display: none;
+    }
+
+    .profile-card {
+      background: #1c2b42;
+      border-radius: 24px;
+      padding: 24px 20px;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(66, 133, 244, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .avatar-wrapper {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 3px solid #00aaff;
+      overflow: hidden;
+      background: #ccc;
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .student-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .school-name {
+      font-size: 13px;
+      color: #8da3c4;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: rgba(255, 255, 255, 0.15);
+      margin-bottom: 16px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: 12px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .info-label {
+      color: #8da3c4;
+    }
+
+    .info-value {
+      color: #ffffff;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a2b4c;
+      margin-bottom: 12px;
+    }
+
+    .results-card {
+      background: #ffffff;
+      border: 1px solid #e1e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .results-table th, 
+    .results-table td {
+      padding: 10px 8px;
+      text-align: left;
+    }
+
+    .results-table th {
+      color: #5a6b82;
+      font-weight: 600;
+      border-bottom: 2px solid #edf2f7;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .results-table td {
+      border-bottom: 1px solid #edf2f7;
+      color: #1a2b4c;
+    }
+
+    .results-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .score-col {
+      text-align: right !important;
+      font-weight: 600;
+    }
+
+    .total-row td {
+      font-weight: 700;
+      color: #0056b3;
+      border-top: 2px solid #cbd5e1;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Navbar -->
+    <div class="navbar">
+      <div class="brand">
+        <h1>EAES</h1>
+        <p>Educational Assessment and Examinations Service</p>
+      </div>
+      <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- PAGE 1: SEARCH FORM -->
+    <div id="searchView">
+      <div class="form-card">
+        <h2 class="form-title">Student Result</h2>
+        <p class="form-subtitle">Enter credentials to view your exam results.</p>
+
+        <form id="resultForm" onsubmit="handleFormSubmit(event)">
+          <div class="input-group">
+            <span class="input-icon">🔑</span>
+            <input type="text" id="admissionNo" class="input-field" placeholder="00384487" required />
+          </div>
+
+          <div class="input-group">
+            <span class="input-icon">👤</span>
+            <input type="text" id="firstName" class="input-field" placeholder="Mariza" required />
+          </div>
+
+          <div class="cf-widget">
+            <div class="cf-left">
+              <div class="cf-check">✓</div>
+              <span style="font-size: 13px;">Success!</span>
+            </div>
+            <div class="cf-branding">
+              <span>CLOUDFLARE</span>
+              Privacy • Help
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Check Result</button>
+
+          <div class="alert-banner">
+            The 2018 result is not released.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PAGE 2: MARIZA RESULT DISPLAY -->
+    <div id="resultView">
+      <div class="profile-card">
+        <div class="avatar-wrapper">
+          <img src="mariza.jpg" alt="Mariza Moges Teshome" />
+        </div>
+        <h2 class="student-name">MARIZA MOGES TESHOME</h2>
+        <p class="school-name">ST. JOSEPH (ADAMA)</p>
+
+        <div class="divider"></div>
+
+        <div class="info-grid">
+          <span class="info-label">Admission No:</span>
+          <span class="info-value">00384487</span>
+
+          <span class="info-label">Stream:</span>
+          <span class="info-value">Natural Sc.</span>
+
+          <span class="info-label">Sex:</span>
+          <span class="info-value">Female</span>
+
+          <span class="info-label">Age:</span>
+          <span class="info-value">17</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">ESSLCE Result</h3>
+      
+      <div class="results-card">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th class="score-col">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>English</td>
+              <td class="score-col">67</td>
+            </tr>
+            <tr>
+              <td>Mathematics</td>
+              <td class="score-col">32</td>
+            </tr>
+            <tr>
+              <td>Biology</td>
+              <td class="score-col">48</td>
+            </tr>
+            <tr>
+              <td>Chemistry</td>
+              <td class="score-col">61</td>
+            </tr>
+            <tr>
+              <td>Physics</td>
+              <td class="score-col">46</td>
+            </tr>
+            <tr>
+              <td>Scholastic Aptitude</td>
+              <td class="score-col">50</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total</td>
+              <td class="score-col">304 / 600</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>© 2026 EAES ICT Teams. All Rights Reserved.</p>
+      <sub>Educational Assessment and Examinations Service</sub>
+    </div>
+  </div>
+
+  <script>
+    function handleFormSubmit(event) {
+      event.preventDefault(); // Prevent standard page refresh
+      
+      const admission = document.getElementById('admissionNo').value.trim();
+      const name = document.getElementById('firstName').value.trim();
+
+      // HTML 'required' attributes validate input presence, then this switches views
+      if (admission !== "" && name !== "") {
+        document.getElementById('searchView').style.display = 'none';
+        document.getElementById('resultView').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
